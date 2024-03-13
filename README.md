@@ -73,7 +73,7 @@ watch:      Run this plugin and watch for changes
 ## Usage 
 If the plugin was installed globally, run it by:
 ```yaml
-imgres <command>
+image_enum_list_generator <command>
 ```
 If the plugin was installed locally in a Flutter project, run it by:
 ```yaml

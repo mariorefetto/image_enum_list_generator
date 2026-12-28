@@ -1,89 +1,118 @@
 # Image Enum List Generator
 
-The Image Enum List Generator isis a command-line tool that provides 
-functionality for organizing image files into Dart enum-like classes. 
-It simplifies the process of managing image assets in Flutter projects 
-by automatically generating enum-like classes based on the image 
-files in a specified directory.
+[![pub package](https://img.shields.io/pub/v/image_enum_list_generator.svg)](https://pub.dev/packages/image_enum_list_generator)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Features
+Turn your Flutter image folder into a type-safe Dart enum, with one command.
 
-- Automatically generates Dart enum-like classes from image files.
-- Configurable settings for specifying the source directory,file extensions, class naming, and more.
-- Supports recursive scanning of directories for image files.
-- CLI (Command Line Interface) tool for easy integration into Flutter projects.
-- Watch mode for continuous monitoring and updating of generated files when changes occur.
+![From an image folder to a Dart enum](https://raw.githubusercontent.com/mariorefetto/image_enum_list_generator/main/doc/preview.png)
 
-## Getting Started
+```dart
+// Before: a typo shows up only at runtime.
+Image.asset('assets/images/icons/hom.png');
 
-1. This package is intended to support development of Dart projects. In
-general, put it under
-[dependencies](https://dart.dev/tools/pub/dependencies),
-in your [pubspec.yaml](https://dart.dev/tools/pub/pubspec):
-
-```yaml
-dependencies:
-  image_enum_list_generator: ^0.0.1
+// After: a typo does not compile.
+Image.asset(ImageEnumList.home.path);
 ```
 
-2.You can install packages from the command line:
+## Why
 
-```terminal
-pub get
+- **Catches mistakes early**: rename or delete an image, and the compiler shows you every place that used it.
+- **A real enum**: autocomplete, `switch` and `ImageEnumList.values` just work.
+- **Nothing in your app**: it is a dev dependency, and the generated file imports nothing.
+- **No `build_runner`**: one command, or `watch` to update the enum while you work.
+- **Ready for CI**: `check` fails if somebody forgot to regenerate the file.
+- **Knows Flutter**: it skips the `2.0x` and `3.0x` variants and warns you about images missing from `pubspec.yaml`.
+
+## Quick start
+
+```sh
+flutter pub add dev:image_enum_list_generator
+dart run image_enum_list_generator
 ```
 
-3.Create a new configuration file called image_enum_list_generator.yaml in the project's root directory
+This reads `assets/images` and writes `lib/generated/image_enum_list.dart`:
+
+```dart
+enum ImageEnumList {
+  /// `assets/images/icons/home.png`
+  home('assets/images/icons/home.png'),
+
+  /// `assets/images/logo.png`
+  logo('assets/images/logo.png');
+
+  const ImageEnumList(this.path);
+
+  /// The asset path, to use for example with `Image.asset`.
+  final String path;
+}
+```
+
+Use it wherever you need a path:
+
+```dart
+Image.asset(ImageEnumList.logo.path);
+SvgPicture.asset(ImageEnumList.map.path); // with flutter_svg
+
+// Precache everything.
+for (final image in ImageEnumList.values) {
+  precacheImage(AssetImage(image.path), context);
+}
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `dart run image_enum_list_generator` | Generates the enum once |
+| `dart run image_enum_list_generator watch` | Generates it again whenever an image changes |
+| `dart run image_enum_list_generator check` | Exits with code 1 if the file is not up to date |
+
+## Configuration
+
+Every setting is optional. Create `image_enum_list_generator.yaml` in the root of your project:
+
 ```yaml
-# The organizer recursively looks into all files in the `asset_folder_path` (relative to the project's root)
+# Where the images are.
 asset_folder_path: assets/images
 
-# The folder where the generated enum-like classes will be placed
-class_folder_path: lib/generated/image_enum_list/
+# Where to write image_enum_list.dart.
+class_folder_path: lib/generated
 
-# Indicates whether the organizer should recursively search for files within subdirectories
+# The name of the enum.
+custom_class_name: ImageEnumList
+
+# Whether to include subfolders.
 recursive: true
 
-# Only files with extensions listed in `file_extensions` will be organized
-file_extensions:
-  - .jpg
-  - .png
-  - .svg
-
-# The name of the custom enum-like class to be generated
-custom_class_name: "ImageENUMList"
+# Which files to include.
+file_extensions: [.jpg, .jpeg, .png, .webp, .gif, .svg]
 ```
 
-4. Run the plugin in the project's root directory. See Available CLI Commands
-```yaml
-dart run image_enum_list_generator:main <command>
-```
-Note that this plugin can be installed globally by dart pub global activate image_enum_list_generator. Instead of typing a long command shown above, you can run it by just imgres.
+Or put the same settings in `pubspec.yaml`, under `image_enum_list_generator:`.
 
-If you encounter an issue indicating dart: command not found, please install Dart separately first and try running again.
+## How names are chosen
 
-### Available CLI Commands 
-```yaml
+| Files | Values |
+|---|---|
+| `home_icon.png`, `home-icon.png`, `HomeIcon.png` | `homeIcon` |
+| `404.png` | `image404` |
+| `class.png` (a Dart keyword) | `classImage` |
+| `home/icon.png` and `user/icon.png` | `homeIcon` and `userIcon` |
+| `logo.png` and `logo.svg` | `logoPng` and `logoSvg` |
 
-commands:
-[blank]:    Run this plugin once
-run:        Run this plugin once
-watch:      Run this plugin and watch for changes
-```
+## Upgrading from 0.0.1
 
-## Usage 
-If the plugin was installed globally, run it by:
-```yaml
-image_enum_list_generator <command>
-```
-If the plugin was installed locally in a Flutter project, run it by:
-```yaml
-dart run image_enum_list_generator:main <command>
-```
+`ImageEnumList.logo` was a `String` with only the file name. It is now an enum value: use `ImageEnumList.logo.path` to get the full asset path. See the [changelog](CHANGELOG.md) for the rest.
+
+## Need more than images?
+
+This package does one thing. If you also want to generate code for fonts, colors or Lottie files, have a look at [flutter_gen](https://pub.dev/packages/flutter_gen).
 
 ## Contributing
-Contributions to Geosort are welcome! Please feel free to 
-submit issues for any bugs or feature requests, and pull requests are encouraged.
+
+Issues and pull requests are welcome on [GitHub](https://github.com/mariorefetto/image_enum_list_generator).
 
 ## License
-GeoSort is available under the MIT license. See the LICENSE
-file for more info.
+
+MIT. See [LICENSE](LICENSE).

@@ -1,3 +1,0 @@
-class ImageENUMList {
-  ImageENUMList._();
-}

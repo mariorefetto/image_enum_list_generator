@@ -1,16 +1,14 @@
-# example
+# Example
 
-A new Flutter project.
+A gallery that lists every image of the project through the generated
+[`AppImages`](lib/generated/image_enum_list.dart) enum.
 
-## Getting Started
+```sh
+flutter pub get
+dart run image_enum_list_generator   # updates lib/generated/image_enum_list.dart
+flutter create .                     # adds the platform folders
+flutter run
+```
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Add an image to `assets/images`, run the generator again and it shows up in the
+app.
